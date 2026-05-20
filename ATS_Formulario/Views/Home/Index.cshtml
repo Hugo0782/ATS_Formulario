@@ -1,18 +1,122 @@
 ﻿@model ATS_Formulario.Models.CandidatoViewModel
 
 @{
-    ViewData["Title"] = "Formulario de Candidatura";
+    ViewData["Title"] = "Formulario de Candidatura - CT3 Ingeniería";
 }
 
-<div class="container mt-5">
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    .ct3-header {
+        background-color: #2E6DA4;
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .ct3-header img {
+            height: 60px;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+    .ct3-header-title {
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .ct3-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .ct3-section-title {
+        color: #2E6DA4;
+        font-weight: 700;
+        border-left: 4px solid #E8922A;
+        padding-left: 10px;
+        margin-bottom: 20px;
+    }
+
+    .btn-ct3-primary {
+        background-color: #2E6DA4;
+        color: white;
+        border: none;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+    }
+
+        .btn-ct3-primary:hover {
+            background-color: #245a8a;
+            color: white;
+        }
+
+    .btn-ct3-secondary {
+        background-color: white;
+        color: #2E6DA4;
+        border: 2px solid #2E6DA4;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-ct3-secondary:hover {
+            background-color: #2E6DA4;
+            color: white;
+        }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #2E6DA4;
+        box-shadow: 0 0 0 0.2rem rgba(46,109,164,0.25);
+    }
+
+    .ct3-footer {
+        background-color: #2E6DA4;
+        color: white;
+        text-align: center;
+        padding: 15px;
+        font-size: 0.85rem;
+        margin-top: 40px;
+    }
+
+        .ct3-footer span {
+            color: #E8922A;
+            font-weight: bold;
+        }
+
+    .required-note {
+        color: #666;
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+    }
+</style>
+
+<!-- Header CT3 -->
+<div class="ct3-header">
+    <img src="~/images/ct3_logo.png" alt="CT3 Ingeniería" />
+    <div class="ct3-header-title">Sistema ATS — Portal de Candidaturas</div>
+</div>
+
+<div class="container my-5">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="mb-0">📋 Formulario de Candidatura</h3>
-                    <p class="mb-0 mt-1">Rellena todos los campos y adjunta tu CV</p>
-                </div>
-                <div class="card-body p-4">
+            <div class="card ct3-card">
+                <div class="card-body p-4 p-md-5">
+
+                    <h4 class="text-center mb-1" style="color:#2E6DA4; font-weight:700;">Formulario de Candidatura</h4>
+                    <p class="text-center text-muted mb-4">Completa el formulario para inscribirte a una de nuestras posiciones</p>
+                    <p class="required-note">* Todos los campos son obligatorios</p>
 
                     <form asp-action="Index" method="post" enctype="multipart/form-data" id="formulario">
 
@@ -29,7 +133,8 @@
                             </div>
                         }
 
-                        <h5 class="text-primary mb-3">Datos Personales</h5>
+                        <!-- Datos personales -->
+                        <h5 class="ct3-section-title">Datos Personales</h5>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -57,7 +162,8 @@
                             </div>
                         </div>
 
-                        <h5 class="text-primary mb-3 mt-2">Posición</h5>
+                        <!-- Posición -->
+                        <h5 class="ct3-section-title mt-4">Posición</h5>
 
                         <div class="mb-3">
                             <label asp-for="PosicionId" class="form-label fw-bold">Oferta a la que te inscribes *</label>
@@ -71,7 +177,8 @@
                             <span asp-validation-for="PosicionId" class="text-danger small"></span>
                         </div>
 
-                        <h5 class="text-primary mb-3 mt-2">Curriculum Vitae</h5>
+                        <!-- CV -->
+                        <h5 class="ct3-section-title mt-4">Curriculum Vitae</h5>
 
                         <div class="mb-3">
                             <label asp-for="CV" class="form-label fw-bold">Adjunta tu CV (solo PDF) *</label>
@@ -81,17 +188,26 @@
                             <div id="errorCV" class="text-danger small"></div>
                         </div>
 
-                        <div class="mb-4">
+                        <!-- Cloudflare Turnstile -->
+                        <div class="mb-4 mt-4">
                             <div class="cf-turnstile"
                                  data-sitekey="0x4AAAAAADS8rKl4MHRl8yez"
                                  data-callback="onTurnstileSuccess"></div>
                             <input type="hidden" name="CloudflareToken" id="cf-token" />
                         </div>
 
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg" id="btnEnviar">
-                                🚀 Enviar Candidatura
-                            </button>
+                        <!-- Botones -->
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-ct3-secondary w-100" id="btnLimpiar">
+                                    🗑️ Limpiar Formulario
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-ct3-primary w-100">
+                                    🚀 Enviar Candidatura
+                                </button>
+                            </div>
                         </div>
 
                     </form>
@@ -101,15 +217,18 @@
     </div>
 </div>
 
+<!-- Footer CT3 -->
+<div class="ct3-footer">
+    © 2026 <span>CT3 Ingeniería</span> — Sistema ATS | Todos los derechos reservados
+</div>
+
 @section Scripts {
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script>
-        // Callback de Cloudflare Turnstile
         function onTurnstileSuccess(token) {
         document.getElementById('cf-token').value = token;
         }
 
-        // Validación del PDF antes de enviar
         document.getElementById('inputCV').addEventListener('change', function () {
         var file = this.files[0];
         var error = document.getElementById('errorCV');
@@ -126,9 +245,17 @@
         }
         });
 
-        // Solo números en teléfono
         document.querySelector('input[name="Telefono"]').addEventListener('input', function () {
         this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        document.getElementById('btnLimpiar').addEventListener('click', function () {
+        document.getElementById('formulario').reset();
+        document.getElementById('cf-token').value = '';
+        document.getElementById('errorCV').textContent = '';
+        if (window.turnstile) {
+        turnstile.reset();
+        }
         });
     </script>
 }
