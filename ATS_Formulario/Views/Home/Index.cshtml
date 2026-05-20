@@ -1,0 +1,134 @@
+﻿@model ATS_Formulario.Models.CandidatoViewModel
+
+@{
+    ViewData["Title"] = "Formulario de Candidatura";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📋 Formulario de Candidatura</h3>
+                    <p class="mb-0 mt-1">Rellena todos los campos y adjunta tu CV</p>
+                </div>
+                <div class="card-body p-4">
+
+                    <form asp-action="Index" method="post" enctype="multipart/form-data" id="formulario">
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                        {
+                            <div class="alert alert-danger">
+                                <strong>Por favor corrige los siguientes errores:</strong>
+                                <ul class="mb-0 mt-1">
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <h5 class="text-primary mb-3">Datos Personales</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Nombre" class="form-label fw-bold">Nombre *</label>
+                                <input asp-for="Nombre" class="form-control @(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Tu nombre" />
+                                <span asp-validation-for="Nombre" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Apellidos" class="form-label fw-bold">Apellidos *</label>
+                                <input asp-for="Apellidos" class="form-control @(ViewData.ModelState["Apellidos"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="Tus apellidos" />
+                                <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">Email *</label>
+                                <input asp-for="Email" class="form-control @(ViewData.ModelState["Email"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="tu@email.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Telefono" class="form-label fw-bold">Teléfono * <span class="text-muted fw-normal">(9 dígitos)</span></label>
+                                <input asp-for="Telefono" class="form-control @(ViewData.ModelState["Telefono"]?.Errors.Count > 0 ? "is-invalid" : "")" placeholder="600000000" maxlength="9" />
+                                <span asp-validation-for="Telefono" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="text-primary mb-3 mt-2">Posición</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="PosicionId" class="form-label fw-bold">Oferta a la que te inscribes *</label>
+                            <select asp-for="PosicionId" class="form-select @(ViewData.ModelState["PosicionId"]?.Errors.Count > 0 ? "is-invalid" : "")">
+                                <option value="0">-- Selecciona una posición --</option>
+                                @foreach (var posicion in Model.Posiciones)
+                                {
+                                    <option value="@posicion.Id">@posicion.Titulo</option>
+                                }
+                            </select>
+                            <span asp-validation-for="PosicionId" class="text-danger small"></span>
+                        </div>
+
+                        <h5 class="text-primary mb-3 mt-2">Curriculum Vitae</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="CV" class="form-label fw-bold">Adjunta tu CV (solo PDF) *</label>
+                            <input asp-for="CV" type="file" class="form-control @(ViewData.ModelState["CV"]?.Errors.Count > 0 ? "is-invalid" : "")" accept=".pdf" id="inputCV" />
+                            <div class="form-text">Máximo 10MB. Solo se aceptan archivos PDF.</div>
+                            <span asp-validation-for="CV" class="text-danger small"></span>
+                            <div id="errorCV" class="text-danger small"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="cf-turnstile"
+                                 data-sitekey="0x4AAAAAADS8rKl4MHRl8yez"
+                                 data-callback="onTurnstileSuccess"></div>
+                            <input type="hidden" name="CloudflareToken" id="cf-token" />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="btnEnviar">
+                                🚀 Enviar Candidatura
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script>
+        // Callback de Cloudflare Turnstile
+        function onTurnstileSuccess(token) {
+        document.getElementById('cf-token').value = token;
+        }
+
+        // Validación del PDF antes de enviar
+        document.getElementById('inputCV').addEventListener('change', function () {
+        var file = this.files[0];
+        var error = document.getElementById('errorCV');
+        if (file) {
+        if (!file.name.endsWith('.pdf')) {
+        error.textContent = 'Solo se permiten archivos PDF.';
+        this.value = '';
+        } else if (file.size > 10 * 1024 * 1024) {
+        error.textContent = 'El archivo no puede superar los 10MB.';
+        this.value = '';
+        } else {
+        error.textContent = '';
+        }
+        }
+        });
+
+        // Solo números en teléfono
+        document.querySelector('input[name="Telefono"]').addEventListener('input', function () {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+}
