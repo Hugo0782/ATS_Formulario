@@ -18,6 +18,12 @@ namespace ATS_Formulario.Controllers
             _httpClientFactory = httpClientFactory;
         }
 
+        // Página de bienvenida
+        public IActionResult Welcome()
+        {
+            return View();
+        }
+
         // GET - Muestra el formulario
         public IActionResult Index()
         {
